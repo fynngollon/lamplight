@@ -1,0 +1,13 @@
+{
+  "name": "Evening",
+  "short_name": "Evening",
+  "description": "Evening check-in, three tasks a day and a gentle 7-day trend.",
+  "start_url": "./#checkin",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#18222e",
+  "theme_color": "#18222e",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

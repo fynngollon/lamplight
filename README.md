@@ -1,0 +1,55 @@
+# Evening
+
+A small, private evening companion: check in (mood, anxiety, sleep, note), get a short
+supportive reply, pick up to 3 tasks for today from a someday list, and see the last
+7 days as "X of 7" instead of streaks. Installable PWA, works offline, data never leaves
+the device.
+
+> Not a medical tool. In a crisis call 112 or TelefonSeelsorge 0800 111 0 111.
+
+## Run it
+
+```sh
+npm install
+npm start          # serves on http://localhost:5173
+npm run lint
+npm test
+npm run preview:build   # dist/preview.html, a single-file preview
+```
+
+No build step for the app itself: plain HTML, CSS and ES modules.
+
+## Install on your phone
+
+Pushing to `main` deploys to GitHub Pages (`.github/workflows/pages.yml`; enable Pages with
+source "GitHub Actions" once in the repo settings). Open the URL on the phone, then
+"Add to Home Screen" (iOS Safari) or "Install app" (Android Chrome).
+
+## Layout
+
+| File | What it does |
+| --- | --- |
+| `src/logic.js` | Pure logic: check-in validation, companion replies, support pointer, 7-day trend, task rules. Fully unit-tested. |
+| `src/store.js` | localStorage load/save, export, import, wipe. |
+| `src/app.js` | DOM and events only. |
+| `sw.js` | Offline cache (network first). Bump `VERSION` when shell files change. |
+| `test/` | Vitest tests. |
+
+## Companion rules (v1, scripted)
+
+- **Very bad day:** mood "Awful" or anxiety ≥ 9. **Bad day:** mood "Low" or anxiety ≥ 7.
+- **Good day:** mood ≥ "Good" and anxiety ≤ 4. Everything else is mixed.
+- The support box (PBS, GP, TelefonSeelsorge, 112) shows after a very bad day or after
+  3+ bad days within the last 5.
+- Effort praise mentions tasks finished today; short sleep (< 6 h) gets a gentle note.
+
+## Privacy
+
+- Everything is stored in `localStorage` under `evening.v1` on this device only.
+- "My data" exports JSON, imports an export, or deletes everything.
+- No analytics, no network calls besides loading the app and its font.
+
+## Workflow
+
+- Backlog = GitHub issues. Think board, decisions and retro live in Notion.
+- One feature per branch and PR; CI (lint + tests) must pass.
