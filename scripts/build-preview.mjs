@@ -8,7 +8,7 @@ const stripModule = (src) =>
     .replace(/^import[\s\S]*?from\s+'[^']+';\s*$/gm, '')
     .replace(/^export\s+(?=(const|function|let)\b)/gm, '');
 
-const js = [read('src/logic.js'), read('src/store.js'), read('src/lumi.js'), read('src/app.js')].map(stripModule).join('\n');
+const js = [read('src/logic.js'), read('src/store.js'), read('src/lumi.js').replace(/\bMOODS\b/g, 'LUMI_MOODS'), read('src/app.js')].map(stripModule).join('\n');
 const svg = read('icon.svg').trim();
 
 let html = read('index.html')

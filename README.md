@@ -35,13 +35,22 @@ source "GitHub Actions" once in the repo settings). Open the URL on the phone, t
 | `sw.js` | Offline cache (network first). Bump `VERSION` when shell files change. |
 | `test/` | Vitest tests. |
 
-## Companion rules (v1, scripted)
+## Lumi, the companion (scripted)
 
-- **Very bad day:** mood "Awful" or anxiety ≥ 9. **Bad day:** mood "Low" or anxiety ≥ 7.
-- **Good day:** mood ≥ "Good" and anxiety ≤ 4. Everything else is mixed.
-- The support box (PBS, GP, TelefonSeelsorge, 112) shows after a very bad day or after
-  3+ bad days within the last 5.
-- Effort praise mentions tasks finished today; short sleep (< 6 h) gets a gentle note.
+`src/lumi.js` is the approved animated firefly (`mountLumi(el, { mood })` returns `setMood`, `setStill`, `flutter`).
+Motion turns off under `prefers-reduced-motion`. The rules live in `companionReply` in `src/logic.js`:
+
+| Lumi mood | When | Priority |
+| --- | --- | --- |
+| comforting | very bad day (mood "Awful" or anxiety 9+), or a bad stretch: 3+ bad days in the last 7 | 1 |
+| concerned | bad day (mood "Low" or anxiety 7+) | 2 |
+| proud | back after 3+ days away, 2+ tasks done today, or 5+ check-ins in the last 7 | 3 |
+| happy | good day (mood "Good"+ and anxiety 4 or lower) | 4 |
+| calm | everything else, and before today's check-in | 5 |
+
+- The support box (PBS, GP, TelefonSeelsorge, 112) shows whenever Lumi is comforting.
+- 14 lines per mood in `LINES`; consecutive days walk through the list, so a line never repeats within 14 days.
+- Voice: one or two short sentences, no "you should", no exclamation marks on hard days, no guilt for missed days.
 
 ## Privacy
 

@@ -44,8 +44,8 @@ legend, label { display: block; font-weight: 700; margin: 0 0 8px; }
 label output { font-size: 22px; color: var(--accent); margin-left: 6px; }
 
 .moods { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
-.moods label { margin: 0; font-weight: 400; }
-.moods input { position: absolute; opacity: 0; }
+.moods label { margin: 0; font-weight: 400; position: relative; }
+.moods input { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
 .moods span {
   display: grid; place-items: center; gap: 4px; padding: 10px 4px; min-height: 72px;
   border: 2px solid var(--line); border-radius: 12px; cursor: pointer; font-size: 14px; text-align: center;
@@ -75,12 +75,12 @@ button:hover, .button:hover { background: #504060; }
 .row input { margin: 0; flex: 1; }
 .wrap-row { flex-wrap: wrap; }
 
-.reply { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 12px; align-items: center; margin: 8px 0 20px; }
-.lumi svg { width: 96px; height: auto; display: block; }
+.reply { scroll-margin-top: 96px; display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 12px; align-items: center; margin: 0 0 16px; }
+.lumi-box { width: 120px; }
 .reply .who { font-size: 14px; color: var(--accent); font-weight: 700; margin: 0 0 2px; }
 .reply p { margin: 0 0 6px; font-size: 19px; }
 .reply p.muted { font-size: 16px; }
-.support { background: #2f3a3a; border-radius: 16px; padding: 20px; }
+.support { background: #2f3a3a; border-radius: 16px; padding: 20px; margin-bottom: 16px; }
 .support a { color: var(--mood); }
 .support ul { padding-left: 20px; margin: 8px 0 0; }
 

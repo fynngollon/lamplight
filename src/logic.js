@@ -94,39 +94,102 @@ export function classifyDay(entry) {
   return 'mixed';
 }
 
-const REPLIES = {
-  veryBad: [
-    'That sounds like a really heavy day. You still showed up here, and that took something.',
-    'Days like this are hard to carry. You don\'t have to fix anything tonight. Resting counts.',
-    'Thank you for being honest about how bad it was. That\'s not weakness, it\'s paying attention.',
+// Lumi's lines. Voice rules: one or two short sentences, fewest words on bad days, no "you should",
+// no exclamation marks on hard days, no guilt for missed days, never diagnoses.
+// 14 lines per mood: a line never repeats within 14 days for the same mood (see pickLine).
+export const LINES = {
+  calm: [
+    'An ordinary day is allowed. Thanks for checking in.',
+    'Nothing big to report is still worth writing down.',
+    'Quiet day. I\'ll keep the lamp on.',
+    'A bit of everything today. That\'s most days, really.',
+    'Not great, not bad. Noticing the in-between days matters too.',
+    'Thanks for stopping by the lamp tonight.',
+    'Some days are just days. This one is written down now.',
+    'A steady evening. Let\'s leave it at that.',
+    'You checked in. That\'s the whole job tonight.',
+    'Middle-of-the-road days count. They\'re what the week is made of.',
+    'I\'m glad you came by. Rest well.',
+    'Nothing to fix tonight. Just a day, noted.',
+    'Plain days make the good ones easier to see.',
+    'Logged and done. The evening is yours.',
   ],
-  bad: [
-    'That was a tough one. It makes sense to feel worn out after a day like this.',
-    'Hard days happen, and they don\'t cancel the good ones. Be as kind to yourself as you would be to a friend.',
-    'You noticed how you feel and wrote it down. That is a real step, even on a rough day.',
+  happy: [
+    'That sounds like a good one. Notice what helped, it might help again.',
+    'Good evening. I like it when the lamp is this bright.',
+    'A good day. Hold on to how this feels.',
+    'Nice. Whatever you did today, it worked.',
+    'That\'s a day worth remembering.',
+    'Good days deserve to be noticed too. Thanks for writing it down.',
+    'The lamp is glowing tonight. So are you, a little.',
+    'You looked after yourself today, and it shows.',
+    'What made today good? Worth a moment\'s thought.',
+    'Enjoy this evening. You earned a calm one.',
+    'A bright one. I\'ll remember it for the next grey day.',
+    'Good to see you like this.',
+    'Today went well. That counts.',
+    'This is a nice evening to sit by the lamp.',
   ],
-  mixed: [
-    'A bit of everything today. Thanks for checking in.',
-    'Not great, not terrible. Noticing the in-between days matters too.',
-    'Checked in. Small, steady steps like this add up.',
+  proud: [
+    'That took effort, and you did it.',
+    'Not perfect, just steady. Steady is what counts.',
+    'You showed up. That\'s the hard part.',
+    'This is what building a habit looks like.',
+    'Small steps, and you keep taking them.',
+    'I noticed the effort today.',
+    'You did the thing, even though it\'s easy not to.',
+    'That\'s real progress, even if it feels small.',
+    'Look at you, keeping the lamp lit.',
+    'Effort counts more than results. You put in effort.',
+    'You keep coming back. That matters more than any single day.',
+    'Today you followed through. Remember that.',
+    'One evening at a time. You\'re doing it.',
+    'Well done for sticking with it.',
   ],
-  good: [
-    'Good day! What you did today helped make it one. Notice that.',
-    'Nice. You put effort in, and it shows. Enjoy this evening.',
-    'That\'s a day worth remembering. Well done for looking after yourself.',
+  concerned: [
+    'That sounds heavy. You don\'t have to fix it tonight.',
+    'Anxious evenings are hard. You still stopped to notice it.',
+    'Rough day. I\'m here.',
+    'That was a tough one. It makes sense to feel worn out.',
+    'Hard days happen. They don\'t cancel the good ones.',
+    'Be as kind to yourself tonight as you would be to a friend.',
+    'You wrote it down. That\'s a real step on a day like this.',
+    'If it helps: breathe out a little longer than you breathe in.',
+    'Nothing else needs doing tonight.',
+    'That sounds like a lot to carry.',
+    'Thanks for telling me. Rest if you can.',
+    'A hard day. Tomorrow is a new page.',
+    'It\'s okay to have nothing left tonight.',
+    'I\'ll keep the lamp low and stay close.',
+  ],
+  comforting: [
+    'It\'s been a rough few days. You deserve more support than a little app can give.',
+    'This has been a lot, for a while now. You don\'t have to carry it alone.',
+    'Several hard evenings in a row. Could you tell someone you trust?',
+    'I\'m glad you keep checking in, even now.',
+    'Hard stretches end, even when it doesn\'t feel like it.',
+    'You\'re still here, still noticing. That takes strength.',
+    'Talking to a real person can help. I\'ve put some options below.',
+    'This week has been heavy. Be gentle with yourself.',
+    'That sounds really hard. You don\'t need to be okay tonight.',
+    'I\'m a small firefly, but I can tell this is a lot.',
+    'Rest counts as doing something.',
+    'One thing tonight: something warm, and an early night if you can.',
+    'You keep showing up on hard days. That matters.',
+    'It\'s okay to ask for help. It\'s a normal step, not a big one.',
   ],
 };
 
-function hashString(s) {
-  let h = 0;
-  for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0;
-  return Math.abs(h);
+const dayNumber = (key) => Math.round(parseDay(key).getTime() / 86400000);
+
+/** Deterministic line for a mood and day: consecutive days walk through the list, so no repeat within its length. */
+export function pickLine(mood, key) {
+  const list = LINES[mood] || LINES.calm;
+  return list[((dayNumber(key) % list.length) + list.length) % list.length];
 }
 
-/**
- * Count bad or very bad days among the check-ins of the last `n` calendar days ending at `key`.
- */
-export function badDaysInWindow(checkins, key, n = 5) {
+/** Count bad or very bad days among the check-ins of the last `n` calendar days ending at `key`. */
+export function badDaysInWindow(checkins, key, n = 7) {
   let count = 0;
   for (let i = 0; i < n; i++) {
     const t = classifyDay(checkins[addDays(key, -i)]);
@@ -135,25 +198,46 @@ export function badDaysInWindow(checkins, key, n = 5) {
   return count;
 }
 
+/** A bad stretch: 3 or more bad days within the last 7 calendar days (today included). */
+export const STRETCH_DAYS = 3;
+export const STRETCH_WINDOW = 7;
+
+/** Days since the previous check-in before `key`, or null if there is none. */
+export function daysSincePrevious(checkins, key) {
+  const prev = Object.keys(checkins).filter((k) => k < key).sort().pop();
+  return prev ? dayNumber(key) - dayNumber(prev) : null;
+}
+
 /**
- * Scripted companion reply.
- * Returns { tone, text, effort, suggestSupport }.
- * suggestSupport is true after a very bad day, or 3+ bad days in the last 5.
+ * Lumi's reaction to today's check-in.
+ * Returns { tone, mood, text, effort, suggestSupport } or null without a check-in.
+ * mood is one of Lumi's states: calm, happy, proud, concerned, comforting.
+ * Priority: comforting (very bad day or bad stretch) > concerned (bad day) > proud (effort) > happy > calm.
  */
 export function companionReply(checkins, key, doneToday = 0) {
   const entry = checkins[key];
   const tone = classifyDay(entry);
   if (!tone) return null;
-  const options = REPLIES[tone];
-  const text = options[hashString(key) % options.length];
+  const stretch = badDaysInWindow(checkins, key, STRETCH_WINDOW) >= STRETCH_DAYS;
+  const gap = daysSincePrevious(checkins, key);
+  const returned = gap != null && gap >= 3;
+  const checkedIn = lastDays(checkins, key, 7).filter((d) => d.entry).length;
+  const hard = tone === 'bad' || tone === 'veryBad';
+
+  let mood;
+  if (tone === 'veryBad' || stretch) mood = 'comforting';
+  else if (hard) mood = 'concerned';
+  else if (returned || doneToday >= 2 || checkedIn >= 5) mood = 'proud';
+  else if (tone === 'good') mood = 'happy';
+  else mood = 'calm';
+
   let effort = '';
-  if (doneToday > 0) {
-    effort = doneToday === 1 ? 'And you finished a task today.' : `And you finished ${doneToday} tasks today.`;
-  } else if (entry.sleep != null && entry.sleep < 6) {
-    effort = 'Short sleep makes everything harder. An early night could help.';
-  }
-  const suggestSupport = tone === 'veryBad' || badDaysInWindow(checkins, key, 5) >= 3;
-  return { tone, text, effort, suggestSupport };
+  if (returned) effort = 'You came back after a few days away. That\'s the hard part.';
+  else if (doneToday > 0) effort = doneToday === 1 ? 'And you finished a task today.' : `And you finished ${doneToday} tasks today.`;
+  else if (!hard && checkedIn >= 5) effort = `${checkedIn} of the last 7 evenings.`;
+  else if (entry.sleep != null && entry.sleep < 6) effort = 'Short sleep makes everything harder. An early night could help.';
+
+  return { tone, mood, text: pickLine(mood, key), effort, suggestSupport: mood === 'comforting' };
 }
 
 /** The last 7 calendar days ending today, oldest first. */

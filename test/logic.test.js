@@ -1,11 +1,11 @@
 import { describe, it, expect } from 'vitest';
 import {
   dayKey, addDays, emptyState, normalizeState, validateCheckin, saveCheckin, classifyDay,
-  companionReply, badDaysInWindow, lastDays, weekSummary, addTask, todayTasks, somedayTasks,
+  companionReply, badDaysInWindow, LINES, pickLine, daysSincePrevious, lastDays, weekSummary, addTask, todayTasks, somedayTasks,
   pickForToday, unpick, completeTask, undoComplete, deleteTask, doneLog, doneOn, MAX_TODAY,
 } from '../src/logic.js';
 import { load, save, wipe, exportJson, importJson, STORAGE_KEY, LEGACY_KEYS } from '../src/store.js';
-import { lumiSvg } from '../src/lumi.js';
+import { lumiSvg, MOODS as LUMI_MOODS } from '../src/lumi.js';
 
 const T = '2026-12-21';
 const e = (mood, anxiety, sleep = 7) => ({ mood, anxiety, sleep, note: '' });
@@ -52,30 +52,62 @@ describe('companion', () => {
   it('returns null without a check-in', () => {
     expect(companionReply({}, T)).toBeNull();
   });
+  it('maps day types to Lumi moods', () => {
+    expect(companionReply({ [T]: e(3, 5) }, T).mood).toBe('calm');
+    expect(companionReply({ [T]: e(4, 2) }, T).mood).toBe('happy');
+    expect(companionReply({ [T]: e(2, 5) }, T).mood).toBe('concerned');
+    expect(companionReply({ [T]: e(1, 5) }, T).mood).toBe('comforting');
+  });
   it('suggests support after one very bad day', () => {
     expect(companionReply({ [T]: e(1, 5) }, T).suggestSupport).toBe(true);
   });
   it('does not suggest support after a single bad day', () => {
     expect(companionReply({ [T]: e(2, 5) }, T).suggestSupport).toBe(false);
   });
-  it('suggests support after 3 bad days in the last 5', () => {
-    const c = { [T]: e(2, 5), [addDays(T, -2)]: e(3, 8), [addDays(T, -4)]: e(2, 2) };
+  it('treats 3 bad days in the last 7 as a bad stretch', () => {
+    const c = { [T]: e(3, 5), [addDays(T, -3)]: e(3, 8), [addDays(T, -5)]: e(2, 2), [addDays(T, -6)]: e(2, 2) };
     expect(badDaysInWindow(c, T)).toBe(3);
-    expect(companionReply(c, T).suggestSupport).toBe(true);
+    const r = companionReply(c, T);
+    expect(r.mood).toBe('comforting');
+    expect(r.suggestSupport).toBe(true);
   });
-  it('ignores bad days older than 5 days', () => {
-    const c = { [T]: e(2, 5), [addDays(T, -1)]: e(2, 5), [addDays(T, -5)]: e(2, 5) };
-    expect(companionReply(c, T).suggestSupport).toBe(false);
+  it('ignores bad days older than 7 days', () => {
+    const c = { [T]: e(2, 5), [addDays(T, -1)]: e(2, 5), [addDays(T, -7)]: e(2, 5) };
+    expect(companionReply(c, T).mood).toBe('concerned');
+  });
+  it('is proud when you come back after 3+ days away', () => {
+    const c = { [T]: e(3, 5), [addDays(T, -4)]: e(3, 5) };
+    expect(daysSincePrevious(c, T)).toBe(4);
+    const r = companionReply(c, T);
+    expect(r.mood).toBe('proud');
+    expect(r.effort).toMatch(/came back/);
+  });
+  it('is proud after 2 finished tasks or 5 of 7 check-ins, but not on a bad day', () => {
+    expect(companionReply({ [T]: e(4, 2) }, T, 2).mood).toBe('proud');
+    const five = Object.fromEntries([0, 1, 2, 3, 4].map((i) => [addDays(T, -i), e(3, 4)]));
+    expect(companionReply(five, T).mood).toBe('proud');
+    expect(companionReply(five, T).effort).toMatch(/5 of the last 7/);
+    expect(companionReply({ ...five, [T]: e(2, 4) }, T).mood).toBe('concerned');
   });
   it('praises finished tasks', () => {
     expect(companionReply({ [T]: e(4, 2) }, T, 2).effort).toMatch(/2 tasks/);
   });
-  it('mentions short sleep when no tasks were done', () => {
+  it('mentions short sleep when nothing else applies', () => {
     expect(companionReply({ [T]: e(3, 5, 4) }, T, 0).effort).toMatch(/sleep/i);
   });
-  it('is stable for the same day', () => {
-    const c = { [T]: e(4, 2) };
-    expect(companionReply(c, T).text).toBe(companionReply(c, T).text);
+  it('has at least 10 lines for every Lumi mood', () => {
+    expect(Object.keys(LINES).sort()).toEqual([...LUMI_MOODS].sort());
+    for (const m of LUMI_MOODS) expect(LINES[m].length).toBeGreaterThanOrEqual(10);
+  });
+  it('never repeats a line within 14 days for the same mood', () => {
+    for (const m of LUMI_MOODS) {
+      const seen = new Set();
+      for (let i = 0; i < 14; i++) seen.add(pickLine(m, addDays(T, i)));
+      expect(seen.size).toBe(14);
+    }
+  });
+  it('keeps hard-day lines calm: no exclamation marks, no "you should"', () => {
+    for (const l of [...LINES.concerned, ...LINES.comforting]) expect(l).not.toMatch(/!|you should/i);
   });
 });
 
@@ -208,9 +240,8 @@ describe('storage, export and import', () => {
 });
 
 describe('Lumi', () => {
-  it('draws a face for every tone and sparkles only on good days', () => {
-    for (const t of ['veryBad', 'bad', 'mixed', 'good']) expect(lumiSvg(t)).toMatch(/^<svg/);
-    expect(lumiSvg('good')).toContain('#ffd66b"/>');
-    expect(lumiSvg('good').length).toBeGreaterThan(lumiSvg('mixed').length);
+  it('draws every mood and falls back to calm for unknown ones', () => {
+    for (const m of LUMI_MOODS) expect(lumiSvg(m)).toContain(`data-mood="${m}"`);
+    expect(lumiSvg('nope')).toContain('data-mood="calm"');
   });
 });

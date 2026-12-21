@@ -33,6 +33,26 @@
 <main class="wrap">
   <!-- CHECK-IN -->
   <section id="v-checkin" class="view">
+    <div id="reply" class="reply" aria-live="polite">
+      <div id="lumi" class="lumi-box"></div>
+      <div>
+      <p class="who">Lumi</p>
+      <p id="reply-text"></p>
+      <p id="reply-effort" class="muted"></p>
+      </div>
+    </div>
+
+    <aside id="support" class="support" hidden>
+      <h3>You don't have to carry this alone</h3>
+      <p>When days are this heavy, or keep coming, it helps to talk to someone. That isn't a big step, it's a normal one.</p>
+      <ul>
+        <li><a href="https://www.sw-ka.de/en/beratung/psychologisch/">PBS, Studierendenwerk Karlsruhe</a>: free counselling for KIT students</li>
+        <li>Your GP (Hausarzt) can refer you to therapy</li>
+        <li>TelefonSeelsorge, free and 24/7: <strong>0800 111 0 111</strong> or <strong>0800 111 0 222</strong></li>
+        <li>In an emergency: <strong>112</strong></li>
+      </ul>
+    </aside>
+
     <form id="checkin-form" class="card">
       <h2>How was today?</h2>
 
@@ -55,25 +75,6 @@
       <p id="checkin-status" class="muted" role="status"></p>
     </form>
 
-    <div id="reply" class="reply" hidden aria-live="polite">
-      <div id="lumi" class="lumi"></div>
-      <div>
-      <p class="who">Lumi</p>
-      <p id="reply-text"></p>
-      <p id="reply-effort" class="muted"></p>
-      </div>
-    </div>
-
-    <aside id="support" class="support" hidden>
-      <h3>You don't have to carry this alone</h3>
-      <p>When days are this heavy, or keep coming, it helps to talk to someone. That isn't a big step, it's a normal one.</p>
-      <ul>
-        <li><a href="https://www.sw-ka.de/en/beratung/psychologisch/">PBS, Studierendenwerk Karlsruhe</a>: free counselling for KIT students</li>
-        <li>Your GP (Hausarzt) can refer you to therapy</li>
-        <li>TelefonSeelsorge, free and 24/7: <strong>0800 111 0 111</strong> or <strong>0800 111 0 222</strong></li>
-        <li>In an emergency: <strong>112</strong></li>
-      </ul>
-    </aside>
   </section>
 
   <!-- TODAY -->

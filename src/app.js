@@ -4,7 +4,7 @@ import {
   undoComplete, deleteTask,
 } from './logic.js';
 import { load, save, wipe, exportJson, importJson } from './store.js';
-import { lumiSvg } from './lumi.js';
+import { mountLumi } from './lumi.js';
 
 {
   const $ = (id) => document.getElementById(id);
@@ -65,17 +65,22 @@ import { lumiSvg } from './lumi.js';
       mood: fd.get('mood'), anxiety: fd.get('anxiety'), sleep: fd.get('sleep'), note: fd.get('note'),
     }));
     $('checkin-status').textContent = storageOk ? 'Saved.' : 'Shown, but this browser would not save it.';
+    const smooth = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+    $('reply').scrollIntoView({ behavior: smooth ? 'smooth' : 'auto', block: 'start' });
   });
 
+  const lumi = mountLumi($('lumi'), { mood: 'calm' });
+  let lastMood = null;
   function renderReply() {
     const r = companionReply(state.checkins, today(), doneOn(state, today()));
-    $('reply').hidden = !r;
     $('support').hidden = !r?.suggestSupport;
-    if (!r) return;
-    $('lumi').innerHTML = lumiSvg(r.tone);
-    $('reply-text').textContent = r.text;
-    $('reply-effort').textContent = r.effort;
-    $('save-checkin').textContent = 'Update check-in';
+    const mood = r ? r.mood : 'calm';
+    lumi.setMood(mood);
+    if (r && lastMood !== null && mood !== lastMood && (mood === 'happy' || mood === 'proud')) lumi.flutter();
+    lastMood = mood;
+    $('reply-text').textContent = r ? r.text : 'Good evening. How was today?';
+    $('reply-effort').textContent = r ? r.effort : '';
+    $('save-checkin').textContent = r ? 'Update check-in' : 'Save check-in';
   }
 
   // ---- tasks
