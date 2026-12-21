@@ -1,4 +1,4 @@
-// Pure logic for the Evening app. No DOM, no storage: everything here is unit-tested.
+// Pure logic for the Lamplight app. No DOM, no storage: everything here is unit-tested.
 
 export const MAX_TODAY = 3;
 export const SCHEMA_VERSION = 1;

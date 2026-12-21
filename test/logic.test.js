@@ -4,7 +4,8 @@ import {
   companionReply, badDaysInWindow, lastDays, weekSummary, addTask, todayTasks, somedayTasks,
   pickForToday, unpick, completeTask, undoComplete, deleteTask, doneLog, doneOn, MAX_TODAY,
 } from '../src/logic.js';
-import { load, save, wipe, exportJson, importJson, STORAGE_KEY } from '../src/store.js';
+import { load, save, wipe, exportJson, importJson, STORAGE_KEY, LEGACY_KEYS } from '../src/store.js';
+import { lumiSvg } from '../src/lumi.js';
 
 const T = '2026-12-21';
 const e = (mood, anxiety, sleep = 7) => ({ mood, anxiety, sleep, note: '' });
@@ -175,5 +176,41 @@ describe('storage, export and import', () => {
   });
   it('rejects non-JSON on import', () => {
     expect(() => importJson('nope')).toThrow();
+  });
+  it('moves data from the old evening.v1 key and keeps every check-in', () => {
+    const st = mem();
+    const old = addTask(saveCheckin(saveCheckin(emptyState(), T, e(2, 7)), addDays(T, -1), e(4, 3)), 'x');
+    st.setItem('evening.v1', JSON.stringify(old));
+    expect(LEGACY_KEYS).toContain('evening.v1');
+    expect(load(st)).toEqual(old);
+    expect(JSON.parse(st.getItem(STORAGE_KEY))).toEqual(old);
+    expect(st.getItem('evening.v1')).toBeNull();
+  });
+  it('prefers the new key over leftover old data', () => {
+    const st = mem();
+    st.setItem('evening.v1', JSON.stringify(addTask(emptyState(), 'old')));
+    save(addTask(emptyState(), 'new'), st);
+    expect(load(st).tasks.map((t) => t.title)).toEqual(['new']);
+  });
+  it('keeps the old data if the new key cannot be written', () => {
+    const st = mem();
+    st.setItem('evening.v1', JSON.stringify(addTask(emptyState(), 'keep')));
+    const ro = { ...st, setItem: () => { throw new Error('quota'); } };
+    expect(load(ro).tasks.map((t) => t.title)).toEqual(['keep']);
+    expect(st.getItem('evening.v1')).not.toBeNull();
+  });
+  it('wipe also clears the old key', () => {
+    const st = mem();
+    st.setItem('evening.v1', '{}');
+    wipe(st);
+    expect(st.getItem('evening.v1')).toBeNull();
+  });
+});
+
+describe('Lumi', () => {
+  it('draws a face for every tone and sparkles only on good days', () => {
+    for (const t of ['veryBad', 'bad', 'mixed', 'good']) expect(lumiSvg(t)).toMatch(/^<svg/);
+    expect(lumiSvg('good')).toContain('#ffd66b"/>');
+    expect(lumiSvg('good').length).toBeGreaterThan(lumiSvg('mixed').length);
   });
 });

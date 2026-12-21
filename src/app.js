@@ -4,6 +4,7 @@ import {
   undoComplete, deleteTask,
 } from './logic.js';
 import { load, save, wipe, exportJson, importJson } from './store.js';
+import { lumiSvg } from './lumi.js';
 
 {
   const $ = (id) => document.getElementById(id);
@@ -71,6 +72,7 @@ import { load, save, wipe, exportJson, importJson } from './store.js';
     $('reply').hidden = !r;
     $('support').hidden = !r?.suggestSupport;
     if (!r) return;
+    $('lumi').innerHTML = lumiSvg(r.tone);
     $('reply-text').textContent = r.text;
     $('reply-effort').textContent = r.effort;
     $('save-checkin').textContent = 'Update check-in';
@@ -133,7 +135,7 @@ import { load, save, wipe, exportJson, importJson } from './store.js';
   $('export-btn').addEventListener('click', () => {
     try {
       const blob = new Blob([exportJson(state)], { type: 'application/json' });
-      const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: `evening-export-${today()}.json` });
+      const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: `lamplight-export-${today()}.json` });
       a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 1000);
       status('Download started. If nothing happened, use Copy instead.');
@@ -157,7 +159,7 @@ import { load, save, wipe, exportJson, importJson } from './store.js';
       fillForm();
       status(`Imported ${Object.keys(state.checkins).length} check-ins and ${state.tasks.length} tasks.`);
     } catch {
-      status('That file is not a valid Evening export.');
+      status('That file is not a valid Lamplight export.');
     }
     ev.target.value = '';
   });

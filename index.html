@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Evening</title>
-<meta name="claude:search" content="A calm evening check-in app: rate anxiety and mood, log sleep, add a note, and get a short supportive reply. Pick up to three tasks for today from a someday list, keep a done-log, and see the last seven days as simple bars. A private mood journal and small to-do list in one, stored only in the browser.">
-<meta name="theme-color" content="#18222e">
-<meta name="description" content="Evening check-in, three tasks a day, and a gentle 7-day trend. Your data stays on your device.">
+<title>Lamplight</title>
+<meta name="claude:search" content="A calm evening check-in app: rate anxiety and mood, log sleep, add a note, and get a short supportive reply from a small glowing firefly companion. Pick up to three tasks for today from a someday list, keep a done-log, and see the last seven days as simple bars. A private mood journal and small to-do list in one, stored only in the browser.">
+<meta name="theme-color" content="#2a2033">
+<meta name="description" content="Lamplight: evening check-in, three tasks a day, and a gentle 7-day trend. Your data stays on your device.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon.svg">
@@ -16,7 +16,7 @@
 <body>
 <header class="top">
   <div class="wrap">
-    <h1>Evening</h1>
+    <h1>Lamplight</h1>
     <p id="dateline" class="muted"></p>
   </div>
 </header>
@@ -56,8 +56,12 @@
     </form>
 
     <div id="reply" class="reply" hidden aria-live="polite">
+      <div id="lumi" class="lumi"></div>
+      <div>
+      <p class="who">Lumi</p>
       <p id="reply-text"></p>
       <p id="reply-effort" class="muted"></p>
+      </div>
     </div>
 
     <aside id="support" class="support" hidden>
@@ -128,7 +132,7 @@
         <div class="row"><button id="delete-yes" type="button" class="warn">Yes, delete</button><button id="delete-no" type="button">Cancel</button></div>
       </div>
     </div>
-    <p class="muted small">Evening is not a medical tool. If you are in crisis, call 112 or TelefonSeelsorge 0800 111 0 111.</p>
+    <p class="muted small">Lamplight is not a medical tool. If you are in crisis, call 112 or TelefonSeelsorge 0800 111 0 111.</p>
   </section>
 </main>
 

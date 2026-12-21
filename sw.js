@@ -1,6 +1,6 @@
 // Offline cache for the app shell. Bump VERSION when files change.
-const VERSION = 'evening-v1';
-const SHELL = ['./', './index.html', './src/styles.css', './src/app.js', './src/logic.js', './src/store.js', './manifest.webmanifest', './icon.svg'];
+const VERSION = 'lamplight-v1';
+const SHELL = ['./', './index.html', './src/styles.css', './src/app.js', './src/logic.js', './src/store.js', './src/lumi.js', './manifest.webmanifest', './icon.svg'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(VERSION).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));

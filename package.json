@@ -1,9 +1,9 @@
 {
-  "name": "evening",
+  "name": "lamplight",
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Evening check-in, three daily tasks and a gentle 7-day trend. Local-first PWA.",
+  "description": "Lamplight: evening check-in, three daily tasks and a gentle 7-day trend. Local-first PWA.",
   "scripts": {
     "lint": "eslint .",
     "test": "vitest run",

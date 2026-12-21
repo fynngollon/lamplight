@@ -1,6 +1,6 @@
-# Evening
+# Lamplight
 
-A small, private evening companion: check in (mood, anxiety, sleep, note), get a short
+A small, private evening companion with Lumi, a firefly: check in (mood, anxiety, sleep, note), get a short
 supportive reply, pick up to 3 tasks for today from a someday list, and see the last
 7 days as "X of 7" instead of streaks. Installable PWA, works offline, data never leaves
 the device.
@@ -45,7 +45,7 @@ source "GitHub Actions" once in the repo settings). Open the URL on the phone, t
 
 ## Privacy
 
-- Everything is stored in `localStorage` under `evening.v1` on this device only.
+- Everything is stored in `localStorage` under `lamplight.v1` on this device only (data from the old `evening.v1` key is moved over automatically).
 - "My data" exports JSON, imports an export, or deletes everything.
 - No analytics, no network calls besides loading the app and its font.
 
